@@ -1,0 +1,38 @@
+# kconf
+
+설명(description)과 함께 여러 kubeconfig를 관리하고 전환하는 CLI 도구.
+
+여러 클러스터의 config 파일을 `~/.kube/configs/`에 보관하고, 각 config에 한 줄 설명을 붙여
+kubecm 스타일 인터랙티브 UI로 전환합니다. 전환은 `~/.kube/config` 심볼릭 링크 교체 방식이라
+터미널 전체에 일관되게 적용됩니다.
+
+## 설치
+
+```bash
+go build -o kconf .
+ln -s "$(pwd)/kconf" /opt/homebrew/bin/kconf
+```
+
+## 사용법
+
+```bash
+kconf                      # 인터랙티브 선택 (방향키 이동, / 입력으로 검색)
+kconf 150                  # 바로 전환
+kconf current              # 현재 사용 중인 config 표시
+kconf ls                   # 목록 (현재는 * 표시, 설명/서버 주소 포함)
+
+kconf desc 150 "스테이징 클러스터"    # 한 줄 설명 저장
+kconf add ./new.yaml prod "운영"     # 파일을 복사해 등록
+kconf ssh root@10.0.0.150 150 "스테이징"               # 원격에서 ssh로 받아와 등록
+kconf ssh root@host:/etc/kubernetes/admin.conf prod    # 원격 경로 직접 지정
+kconf rename old new       # 이름 변경
+kconf rm old               # 삭제 (사용 중이면 거부)
+kconf import               # 기존 ~/.kube/*_config 파일 일괄 등록
+```
+
+## 동작 방식
+
+- config 파일: `~/.kube/configs/<name>.yaml`
+- 설명: `~/.kube/configs/meta.yaml`
+- 전환 시 `~/.kube/config` 심볼릭 링크를 교체. 기존 일반 파일은 자동 백업 후 교체
+- `kconf ssh`: 받아온 config의 서버 주소가 `127.0.0.1`/`localhost`면 SSH 호스트 주소로 자동 치환
