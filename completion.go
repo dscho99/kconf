@@ -43,13 +43,13 @@ _kconf() {
     images|setimage|cm|secret)
       if (( CURRENT == 3 )); then
         local -a ns
-        ns=(${(f)"$(kubectl get namespaces -o jsonpath='{range .items[*]}{.metadata.name}{\"\n\"}{end}' 2>/dev/null)"})
+        ns=(${(f)"$(kubectl get namespaces -o jsonpath='{range .items[*]}{.metadata.name}{"\n"}{end}' 2>/dev/null)"})
         _describe -t namespaces 'namespace' ns
       elif (( CURRENT == 4 )) && [[ $words[2] == (cm|secret) ]]; then
         local kind=configmaps
         [[ $words[2] == secret ]] && kind=secrets
         local -a objs
-        objs=(${(f)"$(kubectl get $kind -n $words[3] -o jsonpath='{range .items[*]}{.metadata.name}{\"\n\"}{end}' 2>/dev/null)"})
+        objs=(${(f)"$(kubectl get $kind -n $words[3] -o jsonpath='{range .items[*]}{.metadata.name}{"\n"}{end}' 2>/dev/null)"})
         _describe -t objects $words[2] objs
       fi
       ;;
