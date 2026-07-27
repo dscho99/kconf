@@ -30,6 +30,18 @@ kconf rm old               # 삭제 (사용 중이면 거부)
 kconf import               # 기존 ~/.kube/*_config 파일 일괄 등록
 ```
 
+### 클러스터 조회/조작 (현재 사용 중인 config 대상, kubectl 필요)
+
+```bash
+kconf images               # 전체 워크로드(Deploy/STS/DS) 컨테이너 이미지 목록
+kconf images kube-system   # 특정 네임스페이스만
+kconf setimage             # 인터랙티브로 컨테이너 골라 이미지 교체 (/ 검색)
+kconf setimage default deployment/api api=nginx:1.27   # 바로 교체
+kconf cm                   # ConfigMap 목록에서 골라 내용 확인
+kconf cm kube-system coredns          # 바로 확인
+kconf secret kube-system my-secret    # Secret 내용 확인 (base64 디코딩)
+```
+
 ## 동작 방식
 
 - config 파일: `~/.kube/configs/<name>.yaml`

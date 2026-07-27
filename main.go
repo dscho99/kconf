@@ -18,6 +18,14 @@ const usage = `kconf - 설명(description)과 함께 여러 kubeconfig를 관리
   kconf ls                   목록 출력 (현재는 * 표시, 설명/서버 주소 포함)
   kconf desc <name>          <name>의 설명 출력
 
+클러스터 (현재 사용 중인 config 대상, kubectl 필요):
+  kconf images [ns]          Deployment/StatefulSet/DaemonSet 컨테이너 이미지 목록
+  kconf setimage             인터랙티브로 컨테이너를 골라 이미지 교체
+  kconf setimage <ns> <kind/name> <container=image>
+                             바로 교체 (예: kconf setimage default deployment/api api=nginx:1.27)
+  kconf cm [ns] [name]       ConfigMap 내용 확인 (이름 생략 시 목록에서 선택)
+  kconf secret [ns] [name]   Secret 내용 확인 (base64 디코딩해서 출력)
+
 관리:
   kconf desc <name> <text>   설명 저장  (예: kconf desc 150 "스테이징 클러스터")
   kconf add <file> <name> [desc...]
@@ -92,6 +100,18 @@ func run(args []string) error {
 		return cmdRemove(st, args[1])
 	case "import":
 		return cmdImport(st)
+	case "images", "img":
+		ns := ""
+		if len(args) > 1 {
+			ns = args[1]
+		}
+		return cmdImages(ns)
+	case "setimage", "si":
+		return cmdSetImage(args[1:])
+	case "cm", "configmap":
+		return cmdData("configmap", args[1:])
+	case "secret", "sec":
+		return cmdData("secret", args[1:])
 	case "help", "h", "-h", "--h", "-help", "--help":
 		fmt.Print(usage)
 		return nil
