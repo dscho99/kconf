@@ -42,6 +42,14 @@ kconf cm kube-system coredns          # 바로 확인
 kconf secret kube-system my-secret    # Secret 내용 확인 (base64 디코딩)
 ```
 
+## 자동완성 (zsh)
+
+```bash
+echo 'source <(kconf completion zsh)' >> ~/.zshrc
+```
+
+서브커맨드, config 이름(설명 포함), 네임스페이스, ConfigMap/Secret 이름까지 탭으로 완성됩니다.
+
 ## 동작 방식
 
 - config 파일: `~/.kube/configs/<name>.yaml`

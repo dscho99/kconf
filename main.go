@@ -40,6 +40,10 @@ const usage = `kconf - 설명(description)과 함께 여러 kubeconfig를 관리
   kconf rm <name>            삭제 (확인 후 진행, 사용 중이면 거부)
   kconf import               ~/.kube/*_config 파일들을 일괄 등록 (원본 유지)
 
+자동완성:
+  kconf completion zsh       zsh 자동완성 스크립트 출력
+                             (~/.zshrc에 추가: source <(kconf completion zsh))
+
 동작 방식:
   config 파일은 ~/.kube/configs/<name>.yaml 에 보관되고,
   설명은 ~/.kube/configs/meta.yaml 에 저장됩니다.
@@ -112,6 +116,10 @@ func run(args []string) error {
 		return cmdData("configmap", args[1:])
 	case "secret", "sec":
 		return cmdData("secret", args[1:])
+	case "completion":
+		return cmdCompletion(args[1:])
+	case "__names":
+		return cmdNames(st)
 	case "help", "h", "-h", "--h", "-help", "--help":
 		fmt.Print(usage)
 		return nil
