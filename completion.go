@@ -65,6 +65,10 @@ _kconf() {
 if [ "$funcstack[1]" = "_kconf" ]; then
   _kconf "$@"
 else
+  if (( ! $+functions[compdef] )); then
+    autoload -Uz compinit
+    compinit -u
+  fi
   compdef _kconf kconf
 fi
 `
