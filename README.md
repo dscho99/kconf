@@ -35,4 +35,4 @@ kconf import               # 기존 ~/.kube/*_config 파일 일괄 등록
 - config 파일: `~/.kube/configs/<name>.yaml`
 - 설명: `~/.kube/configs/meta.yaml`
 - 전환 시 `~/.kube/config` 심볼릭 링크를 교체. 기존 일반 파일은 자동 백업 후 교체
-- `kconf ssh`: 받아온 config의 서버 주소가 `127.0.0.1`/`localhost`면 SSH 호스트 주소로 자동 치환
+- `kconf ssh`: 받아온 config의 서버 주소(`127.0.0.1`, `localhost`, L4 도메인 등 무엇이든)를 SSH 호스트 주소로 자동 치환

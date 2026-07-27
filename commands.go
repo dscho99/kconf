@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"text/tabwriter"
 
@@ -145,16 +146,14 @@ func cmdSSH(st *store, remote, name, desc string) error {
 	if yaml.Unmarshal(out, &kc) != nil || len(kc.Clusters) == 0 {
 		return fmt.Errorf("%s:%s 는 kubeconfig 형식이 아닙니다", host, path)
 	}
-	// configs fetched from the node itself often point at 127.0.0.1
 	hostAddr := host
 	if i := strings.Index(hostAddr, "@"); i >= 0 {
 		hostAddr = hostAddr[i+1:]
 	}
-	for _, local := range []string{"https://127.0.0.1:", "https://localhost:"} {
-		if strings.Contains(string(out), local) {
-			out = []byte(strings.ReplaceAll(string(out), local, "https://"+hostAddr+":"))
-			fmt.Printf("서버 주소가 localhost라 %s 로 치환했습니다\n", hostAddr)
-		}
+	var replaced []string
+	out, replaced = rewriteServerHost(out, hostAddr)
+	for _, old := range replaced {
+		fmt.Printf("서버 주소 %s 를 %s 로 치환했습니다\n", old, hostAddr)
 	}
 	if err := os.WriteFile(st.path(name), out, 0o600); err != nil {
 		return err
@@ -167,6 +166,26 @@ func cmdSSH(st *store, remote, name, desc string) error {
 	}
 	fmt.Printf("✔ %s 등록 완료\n", name)
 	return nil
+}
+
+// serverHostRe matches the host part of a cluster server URL in a kubeconfig.
+var serverHostRe = regexp.MustCompile(`(?m)^(\s*server:\s*https?://)([^:/\s]+)`)
+
+// rewriteServerHost points every cluster server URL at addr, keeping scheme and
+// port. Node-local configs reference 127.0.0.1 or an internal L4 domain that is
+// unreachable from outside.
+func rewriteServerHost(cfg []byte, addr string) ([]byte, []string) {
+	var replaced []string
+	out := serverHostRe.ReplaceAllFunc(cfg, func(m []byte) []byte {
+		sub := serverHostRe.FindSubmatch(m)
+		old := string(sub[2])
+		if old == addr {
+			return m
+		}
+		replaced = append(replaced, old)
+		return append(append([]byte{}, sub[1]...), addr...)
+	})
+	return out, replaced
 }
 
 func splitRemote(remote string) (host, path string) {
